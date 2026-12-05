@@ -587,6 +587,11 @@ function App() {
         guildError={guildError}
         onRetry={handleGuildRetry}
       />}
+      <footer className="app-data-attribution">
+        <a href="https://openapi.nexon.com/" target="_blank" rel="noreferrer">
+          Data based on NEXON Open API
+        </a>
+      </footer>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 // 캐릭터 검색·모달 데이터 훅
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import {
   fetchBasic,
   fetchEquipment,
@@ -11,6 +11,7 @@ import {
 } from '../api/characterApi';
 
 export function useCharacterData(addToHistory) {
+  const searchVersion = useRef(0);
   const [characterName, setCharacterName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -36,6 +37,11 @@ export function useCharacterData(addToHistory) {
   const [hyperStatInfo, setHyperStatInfo] = useState(null);
   const [hyperStatError, setHyperStatError] = useState(false);
 
+  // 화면을 떠난 뒤 도착하는 검색·재시도 응답은 반영하지 않는다.
+  useEffect(() => () => {
+    searchVersion.current += 1;
+  }, []);
+
   const clearForNewSearch = useCallback(() => {
     setError(null);
     setCharacterInfo(null);
@@ -57,6 +63,7 @@ export function useCharacterData(addToHistory) {
 
   // eslint-disable-next-line no-unused-vars -- used in return, consumed by App.js
   const goHome = useCallback(() => {
+    searchVersion.current += 1;
     clearForNewSearch();
     setLoading(false);
   }, [clearForNewSearch]);
@@ -69,11 +76,13 @@ export function useCharacterData(addToHistory) {
         return;
       }
 
+      const version = ++searchVersion.current;
       setLoading(true);
       clearForNewSearch();
 
       try {
         const basicData = await fetchBasic(searchName);
+        if (version !== searchVersion.current) return;
         setCharacterInfo(basicData);
         addToHistory(searchName);
 
@@ -88,6 +97,8 @@ export function useCharacterData(addToHistory) {
             fetchStat(nameParam).then((d) => ({ ok: true, data: d })).catch(() => ({ ok: false })),
             fetchHyperStat(nameParam).then((d) => ({ ok: true, data: d })).catch(() => ({ ok: false })),
           ]);
+
+        if (version !== searchVersion.current) return;
 
         if (equipmentRes.ok) {
           setEquipmentInfo(equipmentRes.data);
@@ -117,9 +128,13 @@ export function useCharacterData(addToHistory) {
           setHyperStatError(true);
         }
       } catch (err) {
-        setError(err.message || 'Search failed');
+        if (version === searchVersion.current) {
+          setError(err.message || 'Search failed');
+        }
       } finally {
-        setLoading(false);
+        if (version === searchVersion.current) {
+          setLoading(false);
+        }
       }
     },
     [characterName, addToHistory, clearForNewSearch]
@@ -127,56 +142,66 @@ export function useCharacterData(addToHistory) {
 
   const retryStat = useCallback(async () => {
     if (!characterInfo) return;
+    const version = searchVersion.current;
     setStatError(false);
     try {
       const data = await fetchStat(characterInfo.character_name);
+      if (version !== searchVersion.current) return;
       setStatInfo(data);
     } catch {
-      setStatError(true);
+      if (version === searchVersion.current) setStatError(true);
     }
   }, [characterInfo]);
 
   const retryHyperStat = useCallback(async () => {
     if (!characterInfo) return;
+    const version = searchVersion.current;
     setHyperStatError(false);
     try {
       const data = await fetchHyperStat(characterInfo.character_name);
+      if (version !== searchVersion.current) return;
       setHyperStatInfo(data);
     } catch {
-      setHyperStatError(true);
+      if (version === searchVersion.current) setHyperStatError(true);
     }
   }, [characterInfo]);
 
   const retryAbility = useCallback(async () => {
     if (!characterInfo) return;
+    const version = searchVersion.current;
     setAbilityError(false);
     try {
       const data = await fetchAbility(characterInfo.character_name);
+      if (version !== searchVersion.current) return;
       setAbilityInfo(data);
     } catch {
-      setAbilityError(true);
+      if (version === searchVersion.current) setAbilityError(true);
     }
   }, [characterInfo]);
 
   const retryPropensity = useCallback(async () => {
     if (!characterInfo) return;
+    const version = searchVersion.current;
     setPropensityError(false);
     try {
       const data = await fetchPropensity(characterInfo.character_name);
+      if (version !== searchVersion.current) return;
       setPropensityInfo(data);
     } catch {
-      setPropensityError(true);
+      if (version === searchVersion.current) setPropensityError(true);
     }
   }, [characterInfo]);
 
   const retryEquipment = useCallback(async () => {
     if (!characterInfo) return;
+    const version = searchVersion.current;
     setEquipmentError(false);
     try {
       const data = await fetchEquipment(characterInfo.character_name);
+      if (version !== searchVersion.current) return;
       setEquipmentInfo(data);
     } catch {
-      setEquipmentError(true);
+      if (version === searchVersion.current) setEquipmentError(true);
     }
   }, [characterInfo]);
 

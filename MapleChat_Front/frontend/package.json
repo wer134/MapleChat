@@ -2,6 +2,7 @@
   "name": "frontend",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "main": "electron/main.js",
   "homepage": ".",
   "proxy": "http://localhost:8080",

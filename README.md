@@ -26,7 +26,7 @@
 | 영역 | 기술 |
 |---|---|
 | Frontend | React 19, CSS Variables (다크 모드), Electron 33 |
-| Backend | Spring Boot 3, Java 17, WebClient (비동기) |
+| Backend | Spring Boot 4.0.3, Java 17, WebClient (넥슨 API 호출) |
 | 실시간 | STOMP over SockJS (Spring WebSocket) |
 | API | 넥슨 MapleStory Open API |
 | 배포 | Vercel (프론트) · Railway (백엔드) |
@@ -67,9 +67,8 @@ export CORS_ALLOWED_ORIGINS=http://localhost:3000
 ### 프론트엔드 (웹)
 ```bash
 cd MapleChat_Front/frontend
-# .env 파일 생성 (없으면 proxy로 localhost:8080 사용)
-echo "DANGEROUSLY_DISABLE_HOST_CHECK=true" > .env
-npm install
+# 별도 API 주소가 없으면 proxy로 localhost:8080 사용
+npm ci
 npm start
 # http://localhost:3000
 ```
@@ -157,6 +156,10 @@ const normalizeSlot = (s) =>
 ### 병렬 API 호출 + 독립 에러 처리
 캐릭터 조회 시 장비·스탯·어빌리티·성향·하이퍼스탯을 `Promise.all`로 동시 요청합니다. 각 항목이 개별 에러 상태를 가지므로 일부 실패가 전체 화면 오류로 번지지 않으며 항목별 재시도 버튼을 제공합니다.
 
+기본 캐릭터 조회 화면은 검색마다 요청 세대를 구분합니다. 새 검색·홈 이동·
+화면 해제 이후 도착한 이전 응답은 무시하며, 장비와 스탯 등의 재시도에도
+같은 검증을 적용해 서로 다른 캐릭터의 정보가 섞이지 않도록 합니다.
+
 ---
 
 ## 디렉터리 구조
@@ -177,3 +180,27 @@ MapleChat_Front/frontend/src/
 ├── constants/     # equipmentSlots (장비 그리드 레이아웃)
 └── types/         # unionTypes (직업군·랭크 상수)
 ```
+
+---
+
+## 테스트와 기여
+
+```bash
+cd MapleChat_Front/frontend
+npm ci
+npm test -- --watchAll=false --runInBand
+npm run build
+```
+
+검색 회귀 테스트는 실제 API를 호출하지 않고 응답 순서를 제어하여 연속 검색,
+홈 복귀, 상세 정보 재시도, 화면 해제 후 상태 변경을 확인합니다.
+기여 절차와 실행 환경은 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
+
+## 라이선스와 데이터 출처
+
+프로젝트 자체 소스 코드와 개발 문서는 [MIT License](LICENSE)를 따릅니다.
+넥슨·메이플스토리의 게임 자료·상표·API 데이터, 외부 의존성,
+개인 포트폴리오·발표자료에는 별도의 조건이 적용됩니다.
+자세한 범위는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 확인하세요.
+
+Data based on NEXON Open API.

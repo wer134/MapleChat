@@ -7,6 +7,17 @@
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+.app-data-attribution {
+  padding: 12px 16px 20px;
+  font-size: 12px;
+  color: var(--app-text);
+}
+
+.app-data-attribution a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 /* ===== Dashboard layout skeleton (3 columns) ===== */
 .dashboard {
   display: grid;

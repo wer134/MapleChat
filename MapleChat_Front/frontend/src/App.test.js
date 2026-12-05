@@ -2,9 +2,10 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders dashboard layout skeleton', () => {
+test('캐릭터 검색과 채팅 시작 안내를 표시한다', () => {
   render(<App />);
-  expect(screen.getByText('로그인 기능 박스')).toBeInTheDocument();
-  expect(screen.getByText('정보창 (장비, 유니온, 기타스탯 등등)')).toBeInTheDocument();
-  expect(screen.getByText('길드 채팅 or 길드 없다면 알림')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('Enter character name')).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Search', exact: true })).toBeEnabled();
+  expect(screen.getByRole('button', { name: '캐릭터 비교' })).toBeInTheDocument();
+  expect(screen.getByText('캐릭터를 먼저 검색하세요')).toBeInTheDocument();
 });
